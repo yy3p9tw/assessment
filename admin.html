@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>季度勤勉考核後台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙️</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #F4F6F8; --surface: #FFFFFF; --surface-2: #EBF0F4;
+    --text: #1B2430; --text-muted: #63707D; --border: #D8DEE4;
+    --accent: #2E5A7E; --accent-strong: #1E3F59; --accent-soft: #E4EDF4;
+    --good: #2E7D5B; --good-soft: #E3F3EA;
+    --warn: #A9781F; --warn-soft: #FBF1DD;
+    --bad: #B4423F; --bad-soft: #FAE7E6;
+    --shadow: 0 1px 2px rgba(27, 36, 48, 0.05), 0 6px 20px rgba(27, 36, 48, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161B22; --surface: #1E2530; --surface-2: #242C39;
+      --text: #E7EBF0; --text-muted: #9AA7B4; --border: #323C4A;
+      --accent: #79AEDA; --accent-strong: #9CC6E9; --accent-soft: #24384A;
+      --good: #5FBE93; --good-soft: #1C3229;
+      --warn: #E0AE5C; --warn-soft: #362B17;
+      --bad: #E58A87; --bad-soft: #3A2422;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3 { font-family: "Noto Serif TC", "Noto Sans TC", serif; margin: 0; text-wrap: balance; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .app { max-width: 1080px; margin: 0 auto; padding: 28px 20px 96px; }
+
+  header.top {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-bottom: 18px; margin-bottom: 22px; border-bottom: 2px solid var(--accent);
+  }
+  header.top h1 { font-size: 1.5rem; color: var(--accent-strong); }
+  header.top .sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px;
+  }
+
+  .btn {
+    appearance: none; border: 1px solid var(--border); background: var(--surface);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent-strong); color: #fff; }
+  .btn.danger { color: var(--bad); }
+  .btn.danger:hover:not(:disabled) { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .btn.small { padding: 4px 10px; font-size: 0.82rem; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 7px 10px;
+    font-size: 0.92rem; min-width: 0;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  input:disabled, select:disabled, textarea:disabled { background: var(--surface-2); color: var(--text-muted); }
+  textarea { width: 100%; resize: vertical; min-height: 40px; line-height: 1.5; }
+
+  /* login */
+  #login { max-width: 360px; margin: 12vh auto 0; text-align: center; }
+  #login h1 { font-size: 1.3rem; color: var(--accent-strong); margin-bottom: 6px; }
+  #login p { color: var(--text-muted); font-size: 0.88rem; margin: 0 0 18px; }
+  #login form { display: flex; gap: 8px; }
+  #login input { flex: 1; }
+  #login .err { color: var(--bad); font-size: 0.85rem; margin-top: 10px; min-height: 1.2em; }
+
+  /* toolbar */
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar label { font-size: 0.88rem; color: var(--text-muted); }
+  .toolbar .spacer { flex: 1; }
+  .lock-note {
+    font-size: 0.85rem; padding: 6px 10px; border-radius: 8px;
+    background: var(--warn-soft); color: var(--warn);
+  }
+  .dirty-note { font-size: 0.85rem; color: var(--warn); font-weight: 600; }
+
+  nav.tabs {
+    display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 10px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  nav.tabs button {
+    appearance: none; border: none; background: transparent; color: var(--text-muted);
+    padding: 8px 16px; border-radius: 7px; cursor: pointer; font-weight: 500;
+  }
+  nav.tabs button.active { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow); }
+
+  .hint { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 14px; line-height: 1.6; }
+
+  /* quarters */
+  table.list { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  table.list th, table.list td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  table.list th { color: var(--text-muted); font-weight: 500; font-size: 0.82rem; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .tag.current { background: var(--good-soft); color: var(--good); }
+  .tag.locked { background: var(--warn-soft); color: var(--warn); }
+  .tag.unsaved { background: var(--surface-2); color: var(--text-muted); }
+
+  /* departments */
+  .dept-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .dept-head input.dept-name { font-weight: 700; font-size: 1rem; width: 180px; }
+  .sums { font-size: 0.85rem; color: var(--text-muted); flex: 1; }
+  .sums b { color: var(--text); }
+  .sums .off { color: var(--bad); font-weight: 700; }
+
+  .crit-row {
+    display: grid; grid-template-columns: 1fr 120px 84px auto; gap: 8px; align-items: start;
+    padding: 8px 0; border-top: 1px dashed var(--border);
+  }
+  .crit-row .w { display: flex; align-items: center; gap: 4px; }
+  .crit-row .w input { width: 64px; }
+  .crit-row .w span { font-size: 0.82rem; color: var(--text-muted); }
+  .crit-row.mgmt textarea { background: var(--accent-soft); }
+  .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+  @media (max-width: 640px) {
+    .crit-row { grid-template-columns: 1fr 1fr; }
+    .crit-row textarea { grid-column: 1 / -1; }
+  }
+
+  .dept-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .dept-pill {
+    appearance: none; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    padding: 8px 14px; border-radius: 999px; font-weight: 500; display: inline-flex; gap: 8px; align-items: baseline;
+  }
+  .dept-pill small { font-size: 0.78rem; color: var(--text-muted); }
+  .dept-pill small.off { color: var(--bad); font-weight: 700; }
+  .dept-pill:hover { border-color: var(--accent); }
+  .dept-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .dept-pill.active small { color: rgba(255, 255, 255, 0.8); }
+  .dept-pill.add { border-style: dashed; color: var(--text-muted); }
+
+  /* roster */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); font-size: 0.92rem;
+  }
+  .chip.has-record { border-color: var(--accent); }
+  .chip select { padding: 2px 4px; font-size: 0.78rem; border-radius: 6px; }
+  .chip button {
+    appearance: none; border: none; background: transparent; cursor: pointer; color: var(--text-muted);
+    font-size: 1rem; line-height: 1; padding: 2px 4px; border-radius: 50%;
+  }
+  .chip button:hover { color: var(--bad); background: var(--bad-soft); }
+  .add-person { display: flex; gap: 8px; }
+  .add-person input { width: 200px; }
+
+  /* bands */
+  .band-row { display: grid; grid-template-columns: 110px 130px 150px 110px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .band-row .lbl { font-size: 0.78rem; color: var(--text-muted); }
+  .preview { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: var(--surface-2); font-size: 0.85rem; line-height: 1.6; }
+
+  /* password */
+  .pw-form { display: grid; gap: 10px; max-width: 320px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: var(--accent-strong); color: #fff; padding: 10px 18px; border-radius: 10px;
+    opacity: 0; transition: all 0.25s; pointer-events: none; z-index: 20; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: var(--surface); border-top: 1px solid var(--border); box-shadow: var(--shadow);
+    padding: 12px 20px; display: flex; justify-content: center; gap: 12px; align-items: center;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="login" class="card">
+  <h1>季度勤勉考核後台</h1>
+  <p>請輸入後台密碼</p>
+  <form id="login-form">
+    <input type="password" id="login-pw" autocomplete="current-password" placeholder="密碼" autofocus>
+    <button class="btn primary" type="submit">登入</button>
+  </form>
+  <div class="err" id="login-err"></div>
+</div>
+
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div>
+      <h1>季度勤勉考核後台</h1>
+      <div class="sub">設定季別、考核表、人員名單、獎金級距</div>
+    </div>
+    <button class="btn small" onclick="logout()">登出</button>
+  </header>
+
+  <div class="toolbar">
+    <label for="edit-quarter">編輯季別</label>
+    <select id="edit-quarter" onchange="selectQuarter(this.value)"></select>
+    <span id="lock-note" class="lock-note" hidden></span>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="quarters" class="active" onclick="showTab('quarters')">季別</button>
+    <button data-tab="forms" onclick="showTab('forms')">考核表</button>
+    <button data-tab="roster" onclick="showTab('roster')">人員名單</button>
+    <button data-tab="bands" onclick="showTab('bands')">獎金級距</button>
+    <button data-tab="password" onclick="showTab('password')">變更密碼</button>
+  </nav>
+
+  <section id="tab-quarters"></section>
+  <section id="tab-forms" hidden></section>
+  <section id="tab-roster" hidden></section>
+  <section id="tab-bands" hidden></section>
+  <section id="tab-password" hidden>
+    <div class="card">
+      <p class="hint">後台密碼全部人共用。變更後，其他已登入的人下次開啟後台時要用新密碼。</p>
+      <form class="pw-form" id="pw-form">
+        <input type="password" id="pw-new" placeholder="新密碼（至少 4 個字元）" autocomplete="new-password">
+        <input type="password" id="pw-confirm" placeholder="再輸入一次" autocomplete="new-password">
+        <button class="btn primary" type="submit">變更密碼</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div class="savebar" id="savebar" hidden>
+  <span class="dirty-note" id="dirty-note">有尚未儲存的修改</span>
+  <button class="btn" onclick="discardChanges()">放棄修改</button>
+  <button class="btn primary" id="save-btn" onclick="saveDraft()">儲存</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import {
+    getFirestore, collection, doc, getDocs, setDoc,
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+  import { firebaseConfig } from "./firebase-config.js";
+  import {
+    loadAppConfig, quarterOf, sortQuarterIds, nextQuarterId, quarterLabels, bandsFootnote, sha256,
+    DEFAULT_PASSWORD, DEPT_EVALUATOR, MGMT_EVALUATOR,
+  } from "./quarters.js";
+
+  const SESSION_KEY = "assessment-admin-session";
+  const RULES_HINT = "（可能是 Firestore 安全規則不允許寫入 config／quarterConfigs）";
+
+  let db = null;
+  try {
+    if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") db = getFirestore(initializeApp(firebaseConfig));
+  } catch (err) { console.error(err); }
+
+  let config = null;          // { currentQuarter, passwordHash, quarters }
+  let savedIds = new Set();   // 已存進資料庫的季別
+  let usage = {};             // { 季別: { total, people: Set("部門|姓名") } }
+  let editId = null;
+  let draft = null;
+  let dirty = false;
+
+  const $ = (id) => document.getElementById(id);
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  Object.assign(window, {
+    logout, showTab, selectQuarter, setCurrentQuarter, createNextQuarter,
+    selectFormDept, setDeptName, addDept, removeDept, setCrit, addCrit, removeCrit,
+    removePerson, movePerson, addPerson,
+    setBand, addBand, removeBand,
+    saveDraft, discardChanges,
+  });
+
+  // ---------- login ----------
+
+  async function expectedHash() {
+    return config.passwordHash || await sha256(DEFAULT_PASSWORD);
+  }
+
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!config) return;
+    const hash = await sha256($("login-pw").value);
+    if (hash !== await expectedHash()) {
+      $("login-err").textContent = "密碼錯誤";
+      $("login-pw").select();
+      return;
+    }
+    sessionStorage.setItem(SESSION_KEY, hash);
+    enterApp();
+  });
+
+  function logout() {
+    if (dirty && !confirm("有尚未儲存的修改，確定要登出嗎？")) return;
+    dirty = false;
+    sessionStorage.removeItem(SESSION_KEY);
+    location.reload();
+  }
+
+  async function enterApp() {
+    $("login").hidden = true;
+    $("app").hidden = false;
+    await loadUsage();
+    selectQuarter(config.currentQuarter, true);
+  }
+
+  // ---------- data ----------
+
+  async function loadUsage() {
+    usage = {};
+    const snap = await getDocs(collection(db, "assessments"));
+    snap.forEach(d => {
+      const r = d.data();
+      const q = quarterOf(r);
+      usage[q] ??= { total: 0, people: new Set() };
+      usage[q].total++;
+      usage[q].people.add(`${r.department}|${r.employeeName}`);
+    });
+  }
+
+  async function reloadConfig() {
+    config = await loadAppConfig(db);
+    if (config.readError) throw config.readError;
+    const snap = await getDocs(collection(db, "quarterConfigs"));
+    savedIds = new Set(snap.docs.map(d => d.id));
+  }
+
+  const isLocked = () => (usage[editId]?.total || 0) > 0;
+  const hasRecord = (dept, name) => usage[editId]?.people.has(`${dept}|${name}`);
+
+  function markDirty() {
+    dirty = true;
+    $("savebar").hidden = false;
+  }
+
+  window.addEventListener("beforeunload", (e) => {
+    if (dirty) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  // ---------- quarter selection ----------
+
+  function selectQuarter(id, force) {
+    if (!force && dirty && !confirm("有尚未儲存的修改，切換季別會放棄這些修改。確定嗎？")) {
+      $("edit-quarter").value = editId;
+      return;
+    }
+    editId = id;
+    draft = clone(config.quarters[id]);
+    dirty = false;
+    $("savebar").hidden = true;
+    renderAll();
+  }
+
+  function discardChanges() {
+    if (!confirm("確定要放棄尚未儲存的修改嗎？")) return;
+    selectQuarter(editId, true);
+  }
+
+  function renderQuarterSelect() {
+    const sel = $("edit-quarter");
+    sel.innerHTML = sortQuarterIds(Object.keys(config.quarters)).reverse().map(id =>
+      `<option value="${esc(id)}">${esc(config.quarters[id].label)}${id === config.currentQuarter ? "（本季）" : ""}</option>`).join("");
+    sel.value = editId;
+    const n = usage[editId]?.total || 0;
+    $("lock-note").hidden = n === 0;
+    $("lock-note").textContent = `這一季已有 ${n} 筆考核，題目的配分、新增與刪除已鎖定（文字仍可修正）`;
+  }
+
+  function showTab(name) {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    ["quarters", "forms", "roster", "bands", "password"].forEach(t => { $("tab-" + t).hidden = t !== name; });
+  }
+
+  function renderAll() {
+    renderQuarterSelect();
+    renderQuarters();
+    renderForms();
+    renderRoster();
+    renderBands();
+  }
+
+  // ---------- tab: quarters ----------
+
+  function renderQuarters() {
+    const ids = sortQuarterIds(Object.keys(config.quarters)).reverse();
+    const latest = ids[0];
+    const next = nextQuarterId(latest);
+    $("tab-quarters").innerHTML = `
+      <div class="card">
+        <p class="hint">
+          「本季」決定填表頁要填哪一季，以及總覽頁預設顯示哪一季。<br>
+          新增下一季時，會把最新一季的考核表、名單、獎金級距整份複製過去，再到各分頁修改即可。各季設定互不影響。
+        </p>
+        <table class="list">
+          <thead><tr><th>季別</th><th>考核筆數</th><th>狀態</th><th></th></tr></thead>
+          <tbody>
+            ${ids.map(id => {
+              const n = usage[id]?.total || 0;
+              const isCur = id === config.currentQuarter;
+              return `<tr>
+                <td><b>${esc(config.quarters[id].label)}</b></td>
+                <td>${n}</td>
+                <td>
+                  ${isCur ? '<span class="tag current">本季</span>' : ""}
+                  ${n ? '<span class="tag locked">已鎖定題目</span>' : ""}
+                  ${savedIds.has(id) ? "" : '<span class="tag unsaved">使用內建預設</span>'}
+                </td>
+                <td style="text-align:right">
+                  ${isCur ? "" : `<button class="btn small" onclick="setCurrentQuarter('${esc(id)}')">設為本季</button>`}
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+        <div class="row-actions">
+          ${next ? `<button class="btn primary" onclick="createNextQuarter()">＋ 新增 ${esc(quarterLabels(next).label)}（複製 ${esc(config.quarters[latest].label)} 的設定）</button>` : ""}
+        </div>
+      </div>`;
+  }
+
+  async function setCurrentQuarter(id) {
+    if (dirty) { toast("請先儲存或放棄目前的修改"); return; }
+    const label = config.quarters[id].label;
+    if (!confirm(`確定要把本季改成「${label}」嗎？\n\n填表頁會立即改成填寫 ${label}，總覽頁也會預設顯示 ${label}。`)) return;
+    try {
+      if (!savedIds.has(id)) await setDoc(doc(db, "quarterConfigs", id), config.quarters[id]);
+      await setDoc(doc(db, "config", "app"), { currentQuarter: id }, { merge: true });
+      await reloadConfig();
+      renderAll();
+      toast(`本季已改為 ${label}`);
+    } catch (err) {
+      console.error(err);
+      toast("儲存失敗" + RULES_HINT);
+    }
+  }
+
+  async function createNextQuarter() {
+    if (dirty) { toast("請先儲存或放棄目前的修改"); return; }
+    const ids = sortQuarterIds(Object.keys(config.quarters));
+    const latest = ids[ids.length - 1];
+    const next = nextQuarterId(latest);
+    const nextLabel = quarterLabels(next).label;
+    if (!confirm(`要新增「${nextLabel}」嗎？\n\n會複製 ${config.quarters[latest].label} 的考核表、名單、獎金級距。\n新增後不會自動變成本季，確認設定沒問題後，再按「設為本季」。`)) return;
+    try {
+      const cfg = { ...clone(config.quarters[latest]), ...quarterLabels(next) };
+      await setDoc(doc(db, "quarterConfigs", next), cfg);
+      await reloadConfig();
+      selectQuarter(next, true);
+      toast(`已新增 ${nextLabel}`);
+    } catch (err) {
+      console.error(err);
+      toast("新增失敗" + RULES_HINT);
+    }
+  }
+
+  // ---------- tab: forms (criteria) ----------
+
+  function sums(dept) {
+    const sum = (ev) => dept.criteria.filter(c => c.evaluator === ev).reduce((s, c) => s + (Number(c.weight) || 0), 0);
+    const a = sum(DEPT_EVALUATOR), b = sum(MGMT_EVALUATOR);
+    const r = (n) => Math.round(n * 10) / 10;
+    return `部門評核 <b>${r(a)}</b> ／ 管理項目 <b>${r(b)}</b> ／ 合計 <b class="${r(a + b) === 100 ? "" : "off"}">${r(a + b)}</b>${r(a + b) === 100 ? "" : '<span class="off">（不是 100 分）</span>'}`;
+  }
+
+  let formDept = 0;
+
+  function deptTotal(d) {
+    return Math.round(d.criteria.reduce((s, c) => s + (Number(c.weight) || 0), 0) * 10) / 10;
+  }
+
+  function pillSum(d) {
+    const t = deptTotal(d);
+    return `<small class="${t === 100 ? "" : "off"}">${t} 分</small>`;
+  }
+
+  function selectFormDept(di) {
+    formDept = di;
+    renderForms();
+  }
+
+  function renderForms() {
+    const locked = isLocked();
+    const dis = locked ? "disabled" : "";
+    formDept = Math.max(0, Math.min(formDept, draft.departments.length - 1));
+    $("tab-forms").innerHTML = `
+      <p class="hint">
+        「部門直屬主管」的項目在填表頁由主管評分；「管理部」的項目由管理課在總覽頁評分。合計建議為 100 分。<br>
+        已有人送出考核的季別，不能再改配分或增刪項目（避免和已送出的分數對不上），只能修正文字。
+      </p>
+      <div class="dept-pills">
+        ${draft.departments.map((d, di) => `
+          <button class="dept-pill ${di === formDept ? "active" : ""}" onclick="selectFormDept(${di})">
+            ${esc(d.name || "（未命名）")} <span id="pill-${di}">${pillSum(d)}</span>
+          </button>`).join("")}
+        <button class="dept-pill add" ${dis} onclick="addDept()">＋ 新增部門</button>
+      </div>
+      ${draft.departments.map((d, di) => di !== formDept ? "" : `
+        <div class="card">
+          <div class="dept-head">
+            <input type="text" class="dept-name" value="${esc(d.name)}" ${dis} onchange="setDeptName(${di}, this.value)">
+            <span class="sums" id="sums-${di}">${sums(d)}</span>
+            <button class="btn small danger" ${dis} onclick="removeDept(${di})">刪除部門</button>
+          </div>
+          ${d.criteria.map((c, ci) => `
+            <div class="crit-row ${c.evaluator === MGMT_EVALUATOR ? "mgmt" : ""}">
+              <textarea rows="2" oninput="setCrit(${di}, ${ci}, 'text', this.value)">${esc(c.text)}</textarea>
+              <select ${dis} onchange="setCrit(${di}, ${ci}, 'evaluator', this.value)">
+                <option value="${DEPT_EVALUATOR}" ${c.evaluator === DEPT_EVALUATOR ? "selected" : ""}>部門直屬主管</option>
+                <option value="${MGMT_EVALUATOR}" ${c.evaluator === MGMT_EVALUATOR ? "selected" : ""}>管理部</option>
+              </select>
+              <div class="w"><input type="number" min="0" step="0.5" value="${esc(c.weight)}" ${dis} oninput="setCrit(${di}, ${ci}, 'weight', this.value)"><span>分</span></div>
+              <button class="btn small danger" ${dis} onclick="removeCrit(${di}, ${ci})">刪除</button>
+            </div>`).join("")}
+          <div class="row-actions">
+            <button class="btn small" ${dis} onclick="addCrit(${di}, '${DEPT_EVALUATOR}')">＋ 部門評核項目</button>
+            <button class="btn small" ${dis} onclick="addCrit(${di}, '${MGMT_EVALUATOR}')">＋ 管理項目</button>
+          </div>
+        </div>`).join("")}`;
+  }
+
+  function setDeptName(di, value) {
+    draft.departments[di].name = value.trim();
+    markDirty();
+    renderForms();
+    renderRoster();
+  }
+
+  function addDept() {
+    const name = prompt("新部門名稱：");
+    if (!name || !name.trim()) return;
+    if (draft.departments.some(d => d.name === name.trim())) { toast("已有同名部門"); return; }
+    const mgmt = (draft.departments[0]?.criteria || []).filter(c => c.evaluator === MGMT_EVALUATOR);
+    draft.departments.push({ name: name.trim(), criteria: clone(mgmt), roster: [] });
+    formDept = draft.departments.length - 1;
+    markDirty();
+    renderForms();
+    renderRoster();
+  }
+
+  function removeDept(di) {
+    const d = draft.departments[di];
+    if (!confirm(`確定要刪除「${d.name}」嗎？\n部門裡的 ${d.criteria.length} 個評分項目和 ${d.roster.length} 位人員會一起從這一季移除。`)) return;
+    draft.departments.splice(di, 1);
+    formDept = Math.max(0, di - 1);
+    markDirty();
+    renderForms();
+    renderRoster();
+  }
+
+  function setCrit(di, ci, field, value) {
+    const c = draft.departments[di].criteria[ci];
+    c[field] = field === "weight" ? (value === "" ? "" : Number(value)) : value;
+    markDirty();
+    if (field === "evaluator") renderForms();
+    else {
+      $("sums-" + di).innerHTML = sums(draft.departments[di]);
+      $("pill-" + di).innerHTML = pillSum(draft.departments[di]);
+    }
+  }
+
+  function newKey(criteria, prefix) {
+    let n = 1;
+    const keys = new Set(criteria.map(c => c.key));
+    while (keys.has(prefix + n)) n++;
+    return prefix + n;
+  }
+
+  function addCrit(di, evaluator) {
+    const d = draft.departments[di];
+    d.criteria.push({ key: newKey(d.criteria, evaluator === MGMT_EVALUATOR ? "m" : "c"), text: "", weight: 0, evaluator });
+    markDirty();
+    renderForms();
+  }
+
+  function removeCrit(di, ci) {
+    const c = draft.departments[di].criteria[ci];
+    if (c.text && !confirm(`確定要刪除這個項目嗎？\n「${c.text}」`)) return;
+    draft.departments[di].criteria.splice(ci, 1);
+    markDirty();
+    renderForms();
+  }
+
+  // ---------- tab: roster ----------
+
+  function renderRoster() {
+    const names = draft.departments.map(d => d.name);
+    $("tab-roster").innerHTML = `
+      <p class="hint">
+        主管、副理、業務、經理、部長級不適用季考核，不用列入。<br>
+        藍框的人在這一季已有考核資料；移除他不會刪掉資料，但總覽頁就不會再顯示他。
+      </p>
+      ${draft.departments.map((d, di) => `
+        <div class="card">
+          <div class="dept-head"><h3>${esc(d.name)}</h3><span class="sums">${d.roster.length} 人</span></div>
+          <div class="chips">
+            ${d.roster.map((name, pi) => `
+              <span class="chip ${hasRecord(d.name, name) ? "has-record" : ""}">
+                ${esc(name)}
+                <select title="換部門" onchange="movePerson(${di}, ${pi}, this.value)">
+                  ${names.map((n, i) => `<option value="${i}" ${i === di ? "selected" : ""}>${esc(n)}</option>`).join("")}
+                </select>
+                <button title="移除" onclick="removePerson(${di}, ${pi})">×</button>
+              </span>`).join("") || '<span class="hint" style="margin:0">（尚無人員）</span>'}
+          </div>
+          <form class="add-person" onsubmit="event.preventDefault(); addPerson(${di}, this.elements.name)">
+            <input type="text" name="name" placeholder="輸入姓名後按新增">
+            <button class="btn small" type="submit">新增</button>
+          </form>
+        </div>`).join("")}`;
+  }
+
+  function addPerson(di, input) {
+    const name = input.value.trim();
+    if (!name) return;
+    const d = draft.departments[di];
+    if (d.roster.includes(name)) { toast(`${d.name} 已經有 ${name}`); return; }
+    const other = draft.departments.find(x => x.roster.includes(name));
+    if (other && !confirm(`${name} 已經在「${other.name}」，還是要加到「${d.name}」嗎？`)) return;
+    d.roster.push(name);
+    markDirty();
+    renderRoster();
+    document.querySelectorAll("#tab-roster .add-person input")[di]?.focus();
+  }
+
+  function removePerson(di, pi) {
+    const d = draft.departments[di];
+    const name = d.roster[pi];
+    const msg = hasRecord(d.name, name)
+      ? `${name} 這一季已有考核資料。移除後資料不會刪掉，但總覽頁不會再顯示。確定移除嗎？`
+      : `確定要把 ${name} 從「${d.name}」移除嗎？`;
+    if (!confirm(msg)) return;
+    d.roster.splice(pi, 1);
+    markDirty();
+    renderRoster();
+  }
+
+  function movePerson(di, pi, toIndex) {
+    const to = Number(toIndex);
+    if (to === di) return;
+    const from = draft.departments[di];
+    const name = from.roster[pi];
+    if (hasRecord(from.name, name) && !confirm(`${name} 已用「${from.name}」的考核表送出考核，換部門後總覽頁會看不到那份資料。確定嗎？`)) {
+      renderRoster();
+      return;
+    }
+    from.roster.splice(pi, 1);
+    if (!draft.departments[to].roster.includes(name)) draft.departments[to].roster.push(name);
+    markDirty();
+    renderRoster();
+  }
+
+  // ---------- tab: bands ----------
+
+  function renderBands() {
+    $("tab-bands").innerHTML = `
+      <div class="card">
+        <p class="hint">總分達到「最低分數」就是該等第，由高分往下比對。最低的一級請填 0。</p>
+        <div class="band-row lbl"><span>等第</span><span>最低分數</span><span>考核獎金（NT$）</span><span>顏色</span><span></span></div>
+        ${draft.bands.map((b, bi) => `
+          <div class="band-row">
+            <input type="text" value="${esc(b.label)}" oninput="setBand(${bi}, 'label', this.value)">
+            <input type="number" step="0.1" value="${esc(b.min)}" oninput="setBand(${bi}, 'min', this.value)">
+            <input type="number" step="100" min="0" value="${esc(b.bonus)}" oninput="setBand(${bi}, 'bonus', this.value)">
+            <select onchange="setBand(${bi}, 'cls', this.value)">
+              <option value="good" ${b.cls === "good" ? "selected" : ""}>綠</option>
+              <option value="warn" ${b.cls === "warn" ? "selected" : ""}>黃</option>
+              <option value="bad" ${b.cls === "bad" ? "selected" : ""}>紅</option>
+            </select>
+            <button class="btn small danger" onclick="removeBand(${bi})">刪除</button>
+          </div>`).join("")}
+        <div class="row-actions"><button class="btn small" onclick="addBand()">＋ 新增等第</button></div>
+        <div class="preview" id="bands-preview">${esc(bandsFootnote(draft.bands))}</div>
+      </div>`;
+  }
+
+  function setBand(bi, field, value) {
+    draft.bands[bi][field] = (field === "min" || field === "bonus") ? (value === "" ? "" : Number(value)) : value;
+    markDirty();
+    $("bands-preview").textContent = bandsFootnote(draft.bands);
+  }
+
+  function addBand() {
+    draft.bands.push({ label: "", min: 0, bonus: 0, cls: "warn" });
+    markDirty();
+    renderBands();
+  }
+
+  function removeBand(bi) {
+    if (draft.bands.length <= 1) { toast("至少要保留一個等第"); return; }
+    draft.bands.splice(bi, 1);
+    markDirty();
+    renderBands();
+  }
+
+  // ---------- save ----------
+
+  function validate() {
+    if (!draft.departments.length) return "至少要有一個部門";
+    const names = new Set();
+    for (const d of draft.departments) {
+      if (!d.name) return "部門名稱不能空白";
+      if (names.has(d.name)) return `部門名稱重複：${d.name}`;
+      names.add(d.name);
+      if (!d.criteria.length) return `「${d.name}」沒有任何評分項目`;
+      for (const c of d.criteria) {
+        if (!String(c.text).trim()) return `「${d.name}」有評分項目沒有填內容`;
+        if (!(Number(c.weight) > 0)) return `「${d.name}」有評分項目的配分不是正數`;
+      }
+    }
+    const mins = new Set();
+    for (const b of draft.bands) {
+      if (!String(b.label).trim()) return "獎金級距有等第沒有名稱";
+      if (b.min === "" || isNaN(b.min)) return `等第「${b.label}」沒有填最低分數`;
+      if (b.bonus === "" || isNaN(b.bonus) || b.bonus < 0) return `等第「${b.label}」的獎金不正確`;
+      if (mins.has(b.min)) return `有兩個等第的最低分數都是 ${b.min}`;
+      mins.add(b.min);
+    }
+    return null;
+  }
+
+  async function saveDraft() {
+    const err = validate();
+    if (err) { toast(err); return; }
+    const off = draft.departments.filter(d => d.criteria.reduce((s, c) => s + Number(c.weight), 0) !== 100);
+    if (off.length && !confirm(`以下部門的配分合計不是 100 分：${off.map(d => d.name).join("、")}\n還是要儲存嗎？`)) return;
+
+    const cfg = clone(draft);
+    cfg.bands = cfg.bands
+      .map(b => ({ ...b, label: String(b.label).trim(), min: Number(b.min), bonus: Number(b.bonus) }))
+      .sort((a, b) => b.min - a.min);
+    cfg.departments.forEach(d => d.criteria.forEach(c => { c.text = String(c.text).trim(); c.weight = Number(c.weight); }));
+
+    const btn = $("save-btn");
+    btn.disabled = true;
+    btn.textContent = "儲存中…";
+    try {
+      await setDoc(doc(db, "quarterConfigs", editId), cfg);
+      await reloadConfig();
+      selectQuarter(editId, true);
+      toast(`已儲存 ${cfg.label} 的設定`);
+    } catch (e) {
+      console.error(e);
+      toast("儲存失敗" + RULES_HINT);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "儲存";
+    }
+  }
+
+  // ---------- password ----------
+
+  $("pw-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const a = $("pw-new").value, b = $("pw-confirm").value;
+    if (a.length < 4) { toast("密碼至少 4 個字元"); return; }
+    if (a !== b) { toast("兩次輸入的密碼不一樣"); return; }
+    try {
+      const hash = await sha256(a);
+      await setDoc(doc(db, "config", "app"), { passwordHash: hash }, { merge: true });
+      config.passwordHash = hash;
+      sessionStorage.setItem(SESSION_KEY, hash);
+      $("pw-form").reset();
+      toast("密碼已變更");
+    } catch (err) {
+      console.error(err);
+      toast("變更失敗" + RULES_HINT);
+    }
+  });
+
+  // ---------- boot ----------
+
+  if (!db) {
+    $("login").innerHTML = "<h1>無法使用後台</h1><p>尚未設定 Firebase，後台需要連上資料庫才能使用。</p>";
+  } else {
+    try {
+      await reloadConfig();
+      if (sessionStorage.getItem(SESSION_KEY) === await expectedHash()) await enterApp();
+    } catch (err) {
+      console.error(err);
+      $("login-err").textContent = err?.code === "permission-denied"
+        ? "資料庫拒絕存取：請在 Firebase 安全規則開放 config 與 quarterConfigs"
+        : `資料庫連線失敗，請重新整理（${err?.code || err?.message || err}）`;
+    }
+  }
+</script>
+</body>
+</html>
