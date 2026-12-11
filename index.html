@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026年Q3季度勤勉考核</title>
-<meta name="description" content="內部主管線上填寫 2026 年 Q3 季度勤勉考核表，各部門評分項目與配分自動計算，即時彙整考核結果。">
-<meta property="og:title" content="2026年Q3季度勤勉考核">
-<meta property="og:description" content="內部主管線上填寫 2026 年 Q3 季度勤勉考核表，各部門評分項目與配分自動計算，即時彙整考核結果。">
+<title>2026年Q4季度勤勉考核</title>
+<meta name="description" content="內部主管線上填寫 2026 年 Q4 季度勤勉考核表，各部門評分項目與配分自動計算，即時彙整考核結果。">
+<meta property="og:title" content="2026年Q4季度勤勉考核">
+<meta property="og:description" content="內部主管線上填寫 2026 年 Q4 季度勤勉考核表，各部門評分項目與配分自動計算，即時彙整考核結果。">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📋</text></svg>">
 <style>
@@ -677,7 +677,7 @@
 <div class="app">
   <header class="top">
     <div class="brand">
-      <h1>2026年Q3季度勤勉考核</h1>
+      <h1 id="page-title">2026年Q4季度勤勉考核</h1>
       <div class="sub">填寫考核表</div>
     </div>
   </header>
@@ -761,6 +761,7 @@
     getFirestore, collection, addDoc,
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
   import { firebaseConfig } from "./firebase-config.js";
+  import { CURRENT_QUARTER, QUARTERS, applyRoster } from "./quarters.js";
 
   // ---------- source of truth: department rubrics + rosters (from 考核2026.xlsx) ----------
 
@@ -776,11 +777,7 @@
         { key: "attendance", text: "出勤紀律(遲退、曠、事假及未依規打卡等可歸責情形)", weight: 5, evaluator: "管理部" },
         { key: "culture", text: "對公司組織文化的理解，對公司政策推行配合度，遵守內規、積極參與公司教育訓練、職安等", weight: 25, evaluator: "管理部" },
       ],
-      roster: [
-        { name: "謝玄德" },
-        { name: "郭展男" },
-        { name: "吳冠儀" },
-      ],
+      roster: [],
     },
     "倉儲管理": {
       criteria: [
@@ -793,12 +790,7 @@
         { key: "attendance", text: "出勤紀律(遲退、曠、事假及未依規打卡等可歸責情形)", weight: 5, evaluator: "管理部" },
         { key: "culture", text: "對公司組織文化的理解，對公司政策推行配合度，遵守內規、積極參與公司教育訓練、職安等", weight: 25, evaluator: "管理部" },
       ],
-      roster: [
-        { name: "石位澤" },
-        { name: "康庭維" },
-        { name: "林旭彬" },
-        { name: "江秀如" },
-      ],
+      roster: [],
     },
     "會計課": {
       criteria: [
@@ -811,11 +803,7 @@
         { key: "attendance", text: "出勤紀律(遲退、曠、事假及未依規打卡等可歸責情形)", weight: 5, evaluator: "管理部" },
         { key: "culture", text: "對公司組織文化的理解，對公司政策推行配合度，遵守內規、積極參與公司教育訓練、職安等", weight: 25, evaluator: "管理部" },
       ],
-      roster: [
-        { name: "李冠霖" },
-        { name: "許嘉樺" },
-        { name: "李柏蓉" },
-      ],
+      roster: [],
     },
     "業務助理": {
       criteria: [
@@ -828,9 +816,7 @@
         { key: "attendance", text: "出勤紀律(遲退、曠、事假及未依規打卡等可歸責情形)", weight: 5, evaluator: "管理部" },
         { key: "culture", text: "對公司組織文化的理解，對公司政策推行配合度，遵守內規、積極參與公司教育訓練、職安等", weight: 25, evaluator: "管理部" },
       ],
-      roster: [
-        { name: "于崇銘" },
-      ],
+      roster: [],
     },
     "生產製造課": {
       criteria: [
@@ -843,17 +829,7 @@
         { key: "attendance", text: "出勤紀律(遲退、曠、事假及未依規打卡等可歸責情形)", weight: 5, evaluator: "管理部" },
         { key: "culture", text: "對公司組織文化的理解，對公司政策推行配合度，遵守內規、積極參與公司教育訓練、職安等", weight: 25, evaluator: "管理部" },
       ],
-      roster: [
-        { name: "蔡文斌" },
-        { name: "葉建順" },
-        { name: "王誌光" },
-        { name: "賴嬿軫" },
-        { name: "江阿朵" },
-        { name: "阮文世" },
-        { name: "鄧陳維天" },
-        { name: "阮海登" },
-        { name: "鄧文怡" },
-      ],
+      roster: [],
     },
     "品保課": {
       criteria: [
@@ -866,10 +842,7 @@
         { key: "attendance", text: "出勤紀律(遲退、曠、事假及未依規打卡等可歸責情形)", weight: 5, evaluator: "管理部" },
         { key: "culture", text: "對公司組織文化的理解，對公司政策推行配合度，遵守內規、積極參與公司教育訓練、職安等", weight: 25, evaluator: "管理部" },
       ],
-      roster: [
-        { name: "溫家銘" },
-        { name: "許棕荃" },
-      ],
+      roster: [],
     },
   };
 
@@ -1049,6 +1022,7 @@
       explanation,
       strengths,
       improvements,
+      quarter: CURRENT_QUARTER,
       submittedAt: new Date().toISOString(),
     };
 
@@ -1094,6 +1068,12 @@
 
   // ---------- boot ----------
 
+  applyRoster(CATEGORIES, CURRENT_QUARTER);
+  {
+    const title = `${QUARTERS[CURRENT_QUARTER].label}季度勤勉考核`;
+    document.title = title;
+    $("page-title").textContent = title;
+  }
   buildDepartmentOptions();
   $("banner-offline").hidden = FIREBASE_READY;
 </script>
