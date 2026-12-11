@@ -1121,7 +1121,7 @@
     getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy,
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
   import { firebaseConfig } from "./firebase-config.js";
-  import { loadAppConfig, quarterOf, applyCategories, bandOf as bandOfConfig, bandsFootnote, sortQuarterIds } from "./quarters.js";
+  import { loadAppConfig, quarterOf, applyCategories, bandOf as bandOfConfig, bandsFootnote, sortQuarterIds } from "./quarters.js?v=2";
 
   // 部門評分項目、名單、獎金級距從 Firestore 設定讀取（見 quarters.js、後台 admin.html）
   const CATEGORIES = {};

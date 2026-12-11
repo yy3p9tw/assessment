@@ -761,7 +761,7 @@
     getFirestore, collection, addDoc,
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
   import { firebaseConfig } from "./firebase-config.js";
-  import { loadAppConfig, applyCategories } from "./quarters.js";
+  import { loadAppConfig, applyCategories } from "./quarters.js?v=2";
 
   // 部門評分項目與名單從 Firestore 設定讀取（見 quarters.js、後台 admin.html）
   const CATEGORIES = {};

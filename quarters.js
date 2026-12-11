@@ -6,6 +6,9 @@
 // 資料庫裡沒有的季別／欄位，用下面的內建預設值。換季、改題目、改名單、改獎金級距，
 // 都在後台 admin.html 操作，不需要改程式。
 //
+// 修改這個檔案後，請把 index.html／overview.html／admin.html 裡 "./quarters.js?v=N" 的 N 加 1，
+// 否則瀏覽器可能沿用快取的舊版（GitHub Pages 快取 10 分鐘）。
+//
 // 舊資料（Q3 以前送出的）沒有 quarter 欄位，一律視為 LEGACY_QUARTER。
 
 import { doc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
